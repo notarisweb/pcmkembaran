@@ -13,6 +13,8 @@ export default function BottomPlayer() {
     isYouTubeLive,
     toggleYouTubeAudio,
     isYouTubePlaying,
+    requested,
+    hasError,
   } = useAudio()
 
   const [mounted, setMounted] = useState(false)
@@ -33,11 +35,13 @@ export default function BottomPlayer() {
   // =========================================================================
   // 🔴 TAMPILAN 1: MINIMALIS BULAT MERAH (HANYA MUNCUL KETIKA LIVE / ON AIR)
   // =========================================================================
-  if (isOnAir) {
+  if (requested) {
     return (
       <div className="fixed bottom-5 right-5 z-[9999] pointer-events-none">
         <motion.button
           key="stop-btn"
+          type="button"
+          aria-label="Hentikan radio"
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.8, opacity: 0 }}
@@ -68,7 +72,7 @@ export default function BottomPlayer() {
           
           {/* Tulisan kecil ON AIR melayang di atas tombol biar makin informatif */}
           <span className="absolute -top-6 left-1/2 -translate-x-1/2 bg-red-600 text-[9px] font-bold tracking-widest text-white px-1.5 py-0.5 rounded shadow-md uppercase">
-            LIVE
+            {isOnAir ? "LIVE" : "MEMUAT"}
           </span>
         </motion.button>
       </div>
@@ -110,7 +114,7 @@ export default function BottomPlayer() {
           {/* status indicator */}
           <div className="mt-1 flex items-center gap-2">
             <span className="text-[10px] uppercase tracking-widest text-slate-400">
-              Paused
+              {hasError ? "Siaran bermasalah — coba lagi" : "Paused"}
             </span>
           </div>
         </div>
@@ -118,6 +122,8 @@ export default function BottomPlayer() {
         {/* ACTION BUTTON PLAY */}
         <motion.button
           key="play-btn"
+          type="button"
+          aria-label="Putar radio"
           whileTap={{ scale: 0.92 }}
           onClick={() => {
             // FIX LOGIKA SAKLAR: Mengikuti jenis mode pancaran jadwal aktif dari CMS agar tidak double sound
