@@ -193,7 +193,7 @@ export default {
                       title: 'Upload File Audio', 
                       type: 'file',
                       options: { accept: 'audio/mp3, audio/mpeg, audio/m4a, audio/x-m4a, audio/aac' },
-                      validation: (rule: Rule) => rule.required().error('Wajib mengunggah file audio.')
+                      validation: (rule: Rule) => rule.custom((value, context: any) => value || context.parent?.audioUrl ? true : 'Unggah audio atau masukkan URL HTTPS audio yang Anda kelola.')
                     },
                     { 
                       name: 'trackTitle', 
@@ -206,8 +206,21 @@ export default {
                       title: 'Narasumber / Pengisi (Opsional)', 
                       type: 'string',
                       description: 'Bisa dikosongkan jika mengikuti narasumber utama di atas.',
+                    },
+                    {
+                      name: 'audioUrl',
+                      title: 'URL audio HTTPS (opsional/format lama)',
+                      description: 'Gunakan hanya alamat audio yang resmi dan diizinkan untuk siaran.',
+                      type: 'url',
+                      validation: (rule: Rule) => rule.uri({scheme: ['https']})
+                    },
+                    {
+                      name: 'duration',
+                      title: 'Durasi dalam detik (opsional)',
+                      description: 'Isi bila metadata file tidak menyediakan durasi; diperlukan untuk sinkronisasi playlist yang tepat.',
+                      type: 'number',
+                      validation: (rule: Rule) => rule.integer().positive()
                     }
-                    /* FIX UTAMA: Field pengisian durasi detik yang meribetkan admin DIHAPUS TOTAL dari CMS */
                   ],
                   preview: {
                     select: {

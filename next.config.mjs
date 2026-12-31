@@ -6,6 +6,15 @@ const withPWA = withPWAInit({
   dest: "public", // Lokasi file service worker
   cacheOnFrontEndNav: true, // Meningkatkan kecepatan navigasi
   aggressiveFrontEndNavCaching: true, // Caching lebih agresif untuk performa
+  // Radio metadata is time-sensitive: do not replay a cached status when offline.
+  extendDefaultRuntimeCaching: true,
+  workboxOptions: {
+    runtimeCaching: [{
+      urlPattern: ({sameOrigin, url}) => sameOrigin && (/^\/api\/(radio-|get-current-radio)/.test(url.pathname) || url.pathname === "/radio/stream.php"),
+      handler: "NetworkOnly",
+      options: {cacheName: "pcm-radio-live"}
+    }]
+  },
   reloadOnOnline: true, // Muat ulang otomatis saat koneksi kembali
   disable: process.env.NODE_ENV === "development", // Matikan di mode dev agar tidak mengganggu
 });
